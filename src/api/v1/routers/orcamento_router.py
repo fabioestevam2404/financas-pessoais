@@ -40,7 +40,7 @@ def listar(
     ]
 
 
-@router.post("", status_code=status.HTTP_201_CREATED)
+@router.post("", response_model=OrcamentoResponse, status_code=status.HTTP_201_CREATED)
 def criar(
     payload: OrcamentoRequest,
     usuario: Usuario = Depends(get_current_user),
@@ -52,4 +52,16 @@ def criar(
         Money(payload.valor_limite),
         Periodo(payload.mes, payload.ano),
     )
-    return {"id": orcamento.id, "categoria_id": orcamento.categoria_id}
+    total_gasto = service.repo_despesa.total_por_categoria_periodo(
+        usuario.id, orcamento.categoria_id, orcamento.periodo
+    )
+    return OrcamentoResponse(
+        id=orcamento.id,
+        categoria_id=orcamento.categoria_id,
+        valor_limite=orcamento.valor_limite.amount,
+        mes=orcamento.periodo.mes,
+        ano=orcamento.periodo.ano,
+        total_gasto=total_gasto.amount,
+        percentual_consumido=orcamento.percentual_consumido(total_gasto),
+        excedido=orcamento.excedeu(total_gasto),
+    )

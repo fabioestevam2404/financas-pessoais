@@ -182,11 +182,7 @@ class RepositorioReceitaSQL:
     def listar(self, usuario_id: int, periodo: Periodo | None = None) -> list[Receita]:
         stmt = select(ReceitaModel).where(ReceitaModel.usuario_id == usuario_id)
         if periodo:
-            stmt = stmt.where(
-                ReceitaModel.data.between(
-                    f"{periodo.ano}-{periodo.mes:02d}-01", f"{periodo.ano}-{periodo.mes:02d}-31"
-                )
-            )
+            stmt = stmt.where(ReceitaModel.data.between(periodo.data_inicio, periodo.data_fim))
         return [_receita_para_entidade(m) for m in self.db.scalars(stmt)]
 
     def obter_por_id(self, receita_id: int, usuario_id: int) -> Receita | None:
@@ -236,11 +232,7 @@ class RepositorioDespesaSQL:
     def listar(self, usuario_id: int, periodo: Periodo | None = None) -> list[Despesa]:
         stmt = select(DespesaModel).where(DespesaModel.usuario_id == usuario_id)
         if periodo:
-            stmt = stmt.where(
-                DespesaModel.data.between(
-                    f"{periodo.ano}-{periodo.mes:02d}-01", f"{periodo.ano}-{periodo.mes:02d}-31"
-                )
-            )
+            stmt = stmt.where(DespesaModel.data.between(periodo.data_inicio, periodo.data_fim))
         return [_despesa_para_entidade(m) for m in self.db.scalars(stmt)]
 
     def obter_por_id(self, despesa_id: int, usuario_id: int) -> Despesa | None:
